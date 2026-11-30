@@ -15,9 +15,12 @@ source:
       - link_python_to_executables.patch
       - add_pxr_install_dll_in_bin.patch
       - remove_hardcoded_prefix.patch
+      # Use the bundled plugin resources instead of a compiled-in absolute path.
+      # Binary prefix replacement can introduce embedded NULs (issue #40).
+      - remove_materialx_hardcoded_prefix.patch
 
 build:
-  number: 2
+  number: 3
   skip:
     - ppc64le
     # Temporarily build only Python 3.14 while investigating issue #40.
