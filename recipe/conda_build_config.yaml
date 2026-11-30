@@ -5,7 +5,3 @@ c_stdlib_version:         # [osx and x86_64]
 # Workaround for https://github.com/conda-forge/opencv-feedstock/issues/493
 MACOSX_SDK_VERSION:       # [osx]
   - 15.5                  # [osx]
-
-# Temporary restriction while reproducing and fixing issue #40.
-python:
-  - 3.14.* *_cp314
