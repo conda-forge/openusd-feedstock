@@ -23,8 +23,6 @@ build:
   number: 3
   skip:
     - ppc64le
-    # Temporarily build only Python 3.14 while investigating issue #40.
-    - not match(python, "3.14.*")
 
 requirements:
   build:
