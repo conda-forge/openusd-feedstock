@@ -1,27 +1,33 @@
+MACOSX_SDK_VERSION:
+- '15.5'
 c_compiler:
-- vs
+- clang
 c_compiler_version:
-- '2022'
+- '22'
 c_stdlib:
-- vs
+- macosx_deployment_target
+c_stdlib_version:
+- '11.0'
 channel_sources:
 - conda-forge
 channel_targets:
 - conda-forge main
 cxx_compiler:
-- vs
+- clangxx
 cxx_compiler_version:
-- '2022'
+- '22'
+macos_machine:
+- arm64-apple-darwin20.0.0
 pin_run_as_build:
   python:
     min_pin: x.x
     max_pin: x.x
 python:
-- 3.14.* *_cp314
+- 3.13.* *_cp313
 target_platform:
-- win-64
+- osx-arm64
 tbb_devel:
 - '2023'
 zip_keys:
-- - python
-  - channel_sources
+- - c_compiler_version
+  - cxx_compiler_version
