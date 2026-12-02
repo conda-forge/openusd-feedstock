@@ -16,10 +16,14 @@ source:
       - add_pxr_install_dll_in_bin.patch
       - remove_hardcoded_prefix.patch
       - python315_pyweakref_getref.patch
+      # Use the bundled plugin resources instead of a compiled-in absolute path.
+      # Binary prefix replacement can introduce embedded NULs (issue #40).
+      - remove_materialx_hardcoded_prefix.patch
 
 build:
-  number: 1
-  skip: ppc64le
+  number: 4
+  skip:
+    - ppc64le
 
 requirements:
   build:
@@ -42,6 +46,9 @@ requirements:
     - glfw
     - tbb-devel
     - libopensubdiv
+    # Required by PXR_ENABLE_MATERIALX_SUPPORT (usdMtlx, hdMtlx), see
+    # https://github.com/conda-forge/usd-exchange-feedstock/issues/13
+    - libmaterialx
     - python
     - libpython
     - jinja2
@@ -65,9 +72,14 @@ tests:
   - package_contents:
       include:
         - pxr/pxr.h
+        - pxr/usd/usdMtlx/api.h
+        - pxr/imaging/hdMtlx/hdMtlx.h
       lib:
         - usd_usd
+        - usd_usdMtlx
+        - usd_hdMtlx
   - script:
+      - python -X faulthandler test_materialx_discovery.py
       - cmake-package-check pxr
       # Specify the minimum number of usd plugins that should be found in the package
       - python openusd_plugins_sanity_check.py 40
@@ -81,6 +93,7 @@ tests:
     files:
       recipe:
         - openusd_plugins_sanity_check.py
+        - test_materialx_discovery.py
     requirements:
       run:
         - cmake-package-check
@@ -92,6 +105,7 @@ tests:
         - pxr
         - pxr.Usd
         - pxr.UsdGeom
+        - pxr.UsdMtlx
 
 about:
   # The main openusd license is the Tomorrow Open Source Technology License 1.0 (see https://forum.aousd.org/t/upcoming-openusd-license-update/1561)
