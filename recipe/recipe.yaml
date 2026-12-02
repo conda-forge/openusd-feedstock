@@ -15,10 +15,14 @@ source:
       - link_python_to_executables.patch
       - add_pxr_install_dll_in_bin.patch
       - remove_hardcoded_prefix.patch
+      # Use the bundled plugin resources instead of a compiled-in absolute path.
+      # Binary prefix replacement can introduce embedded NULs (issue #40).
+      - remove_materialx_hardcoded_prefix.patch
 
 build:
   number: 0
-  skip: ppc64le
+  skip:
+    - ppc64le
 
 requirements:
   build:
@@ -73,6 +77,7 @@ tests:
         - usd_usdMtlx
         - usd_hdMtlx
   - script:
+      - python -X faulthandler test_materialx_discovery.py
       - cmake-package-check pxr
       # Specify the minimum number of usd plugins that should be found in the package
       - python openusd_plugins_sanity_check.py 40
@@ -86,6 +91,7 @@ tests:
     files:
       recipe:
         - openusd_plugins_sanity_check.py
+        - test_materialx_discovery.py
     requirements:
       run:
         - cmake-package-check
