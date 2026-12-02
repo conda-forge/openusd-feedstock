@@ -15,12 +15,13 @@ source:
       - link_python_to_executables.patch
       - add_pxr_install_dll_in_bin.patch
       - remove_hardcoded_prefix.patch
+      - python315_pyweakref_getref.patch
       # Use the bundled plugin resources instead of a compiled-in absolute path.
       # Binary prefix replacement can introduce embedded NULs (issue #40).
       - remove_materialx_hardcoded_prefix.patch
 
 build:
-  number: 3
+  number: 4
   skip:
     - ppc64le
 
@@ -49,6 +50,7 @@ requirements:
     # https://github.com/conda-forge/usd-exchange-feedstock/issues/13
     - libmaterialx
     - python
+    - libpython
     - jinja2
     - pyside6
     - pyopengl
