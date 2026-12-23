@@ -20,7 +20,7 @@ source:
       - remove_materialx_hardcoded_prefix.patch
 
 build:
-  number: 3
+  number: 4
   skip:
     - ppc64le
 
@@ -83,6 +83,27 @@ tests:
       - python openusd_plugins_sanity_check.py 40
       - usdInitSchema --help
       - usdview --help
+      - if: linux
+        then:
+          # Verify libusd_python.so resolves all Python symbols via DT_NEEDED
+          # libpython when dlopen()-ed from a pure C++ executable.
+          - |
+            cat <<'EOF' > test_dlopen.c
+            #include <dlfcn.h>
+            #include <stdio.h>
+            int main(int argc, char **argv) {
+              void *h = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
+              if (!h) {
+                fprintf(stderr, "dlopen failed: %s\n", dlerror());
+                return 1;
+              }
+              dlclose(h);
+              return 0;
+            }
+            EOF
+            ${CC} test_dlopen.c -ldl -o test_dlopen
+            ./test_dlopen "${PREFIX}/lib/libusd_python.so"
+            ./test_dlopen "${PREFIX}/lib/libusd_usd.so"
       - if: win
         then:
           - pip list | findstr "usd-core"

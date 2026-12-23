@@ -18,6 +18,16 @@ CMAKE_ARGS="${CMAKE_ARGS} -DPython3_EXECUTABLE:PATH=${PYTHON}"
 CMAKE_ARGS="${CMAKE_ARGS} -DPython3_INCLUDE_DIR:PATH=${Python_INCLUDE_DIR}"
 
 export OPENUSD_ADDITIONAL_CTEST_TO_SKIP=""
+if [[ "${target_platform}" == linux-* ]]; then
+    # On Linux conda-forge ships libpythonX.Y.so (without -Bsymbolic) alongside
+    # the statically linked python executable. Disabling
+    # PXR_PY_UNDEFINED_DYNAMIC_LOOKUP links libusd_python.so against
+    # libpythonX.Y.so so pure C++ consumers and dlopen()-ed plugins resolve
+    # Python symbols at load time, while ELF symbol interposition still binds
+    # them to the main python executable inside Python processes. Keep it
+    # enabled on macOS where Mach-O two-level namespace would clash.
+    CMAKE_ARGS="${CMAKE_ARGS} -DPXR_PY_UNDEFINED_DYNAMIC_LOOKUP:BOOL=OFF"
+fi
 if [[ "${target_platform}" == osx-* ]]; then
     # See https://conda-forge.org/docs/maintainer/knowledge_base.html#newer-c-features-with-old-sdk
     CXXFLAGS="${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY"
